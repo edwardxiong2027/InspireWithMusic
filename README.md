@@ -14,11 +14,11 @@ The public website and working volunteer platform for InspireWithMusic.org.
 
 - **Member:** signs up for events, submits service hours and stories, and edits their profile
 - **Volunteer Admin:** creates volunteer events and has read-only access to submitted volunteer hours
-- **Webmaster:** the protected organization account with full control of content, programs, images, members, roles, events, hours, stories, messages, and settings
+- **Webmaster:** the protected authorized accounts with full control of content, programs, images, members, roles, events, hours, stories, messages, and settings
 
-The verified Firebase Authentication account using
-`inspirewithmusic.org@gmail.com` is securely bootstrapped as the only
-Webmaster. All other public registrations and Google sign-ins become Members.
+The verified Firebase Authentication accounts `inspirewithmusic.org@gmail.com`
+and `webmasterfutago41@gmail.com` are bootstrapped as Webmasters. Other
+registrations and Google sign-ins become website users.
 The Webmaster can promote an account to Volunteer Admin.
 
 ## Local development
@@ -71,8 +71,9 @@ remain authorized for deployment previews.
 ## Webmaster activation
 
 Open the deployed site and sign in with the Google account
-`inspirewithmusic.org@gmail.com`, or create an email/password account using
-that address and verify it. The secure rules allow only that verified identity
-to create the Webmaster profile and seed missing editable content. Production
+`inspirewithmusic.org@gmail.com` or `webmasterfutago41@gmail.com`, or create
+an email/password account using either address and verify it. The secure rules
+allow these verified identities to create or upgrade their Webmaster profiles
+and seed missing editable content. Production
 events are created only through the administration portal; no demo records are
 seeded.

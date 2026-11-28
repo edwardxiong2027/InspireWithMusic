@@ -7,6 +7,7 @@ import type { EventRecord, ServiceHourRecord, SessionUser } from "@/lib/types";
 import {
   completeGoogleRedirectLogin,
   firebaseApi,
+  isWebmasterEmail,
   loginWithGoogle,
 } from "@/lib/firebase";
 import { officialImages } from "./content";
@@ -1487,7 +1488,7 @@ function RealMembersAdmin({ webmaster }: { webmaster: boolean }) {
           <tbody>
             {users.map((x) => {
               const owner =
-                x.email.toLowerCase() === "inspirewithmusic.org@gmail.com";
+                isWebmasterEmail(x.email);
               return (
                 <tr key={x.id}>
                   <td>

@@ -8,15 +8,10 @@ service firebase.storage {
     }
 
     function webmaster() {
-      return request.auth != null
-        && (
-          (request.auth.token.email == "inspirewithmusic.org@gmail.com"
-            && request.auth.token.email_verified == true)
-          || (
-            firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.status == "active"
-            && firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.role == "webmaster"
-          )
-        );
+      return activeUser()
+        && request.auth.token.email in ["inspirewithmusic.org@gmail.com", "webmasterfutago41@gmail.com"]
+        && firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.email == request.auth.token.email
+        && firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.role == "webmaster";
     }
 
     function storyContributor() {

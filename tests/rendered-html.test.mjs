@@ -53,7 +53,7 @@ test("ships the real Inspire With Music application", async () => {
   assert.match(rules, /email_verified/);
   assert.match(
     rules,
-    /request\.auth\.token\.email == "inspirewithmusic\.org@gmail\.com"/,
+    /webmasterEmail\(request\.auth\.token\.email\)/,
   );
   assert.match(storageRules, /request\.resource\.contentType\.matches/);
   assert.match(defaults, /MUSIC BEYOND BORDERS/);

@@ -18,11 +18,15 @@ service cloud.firestore {
       return activeUser() && currentProfile().role == "volunteer_admin";
     }
 
+    function webmasterEmail(email) {
+      return email in ["inspirewithmusic.org@gmail.com", "webmasterfutago41@gmail.com"];
+    }
+
     function webmaster() {
       return activeUser()
         && currentProfile().role == "webmaster"
-        && currentProfile().email == "inspirewithmusic.org@gmail.com"
-        && request.auth.token.email == "inspirewithmusic.org@gmail.com";
+        && webmasterEmail(currentProfile().email)
+        && request.auth.token.email == currentProfile().email;
     }
 
     function eventCreator() {
@@ -34,7 +38,7 @@ service cloud.firestore {
     }
 
     function bootstrapWebmaster() {
-      return request.auth.token.email == "inspirewithmusic.org@gmail.com"
+      return webmasterEmail(request.auth.token.email)
         && request.auth.token.email_verified == true;
     }
 
@@ -54,9 +58,17 @@ service cloud.firestore {
           && request.resource.data.role in ["website_user", "member", "volunteer_admin", "webmaster"]
           && validMembership(request.resource.data.membership_status)
           && (request.resource.data.role != "webmaster"
-            || request.resource.data.email == "inspirewithmusic.org@gmail.com")
-          && (resource.data.email != "inspirewithmusic.org@gmail.com"
-            || (request.resource.data.role == "webmaster" && request.resource.data.status == "active")))
+            || webmasterEmail(request.resource.data.email))
+          && (!webmasterEmail(resource.data.email)
+            || (request.resource.data.email == resource.data.email && request.resource.data.role == "webmaster" && request.resource.data.status == "active")))
+        || (signedIn()
+          && request.auth.uid == userId
+          && bootstrapWebmaster()
+          && resource.data.email == request.auth.token.email
+          && resource.data.status == "active"
+          && request.resource.data.role == "webmaster"
+          && request.resource.data.membership_status == "official_member"
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["role", "membership_status", "updated_at"]))
         || (volunteerAdmin()
           && resource.data.role in ["website_user", "member"]
           && request.resource.data.role in ["website_user", "member"]
@@ -65,7 +77,7 @@ service cloud.firestore {
         || (signedIn()
           && request.auth.uid == userId
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["name", "phone", "instrument", "updated_at"]));
-      allow delete: if webmaster() && resource.data.email != "inspirewithmusic.org@gmail.com";
+      allow delete: if webmaster() && !webmasterEmail(resource.data.email);
     }
 
     match /deleted_users/{userId} {

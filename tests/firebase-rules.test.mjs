@@ -298,6 +298,24 @@ test("only the verified organization email can bootstrap a webmaster", async () 
   );
 });
 
+test("the second verified webmaster can bootstrap or upgrade an existing profile", async () => {
+  const email = "webmasterfutago41@gmail.com";
+  const profile = { email, name: "Webmaster", role: "website_user", status: "active", membership_status: "website_user" };
+  const verified = environment.authenticatedContext("second-webmaster", { email, email_verified: true }).firestore();
+  await assertSucceeds(setDoc(doc(verified, "users", "second-webmaster"), { ...profile, role: "webmaster", membership_status: "official_member" }));
+  await assertSucceeds(setDoc(doc(verified, "content", "second-webmaster-test"), { value: "allowed" }));
+  await assertFails(updateDoc(doc(verified, "users", "second-webmaster"), { role: "member" }));
+  await environment.withSecurityRulesDisabled(async (context) => {
+    await setDoc(doc(context.firestore(), "users", "existing-second"), profile);
+  });
+  const existing = environment.authenticatedContext("existing-second", { email, email_verified: true }).firestore();
+  await assertFails(updateDoc(doc(existing, "users", "existing-second"), { role: "webmaster", membership_status: "official_member", name: "changed" }));
+  await assertSucceeds(updateDoc(doc(existing, "users", "existing-second"), { role: "webmaster", membership_status: "official_member" }));
+  await assertSucceeds(setDoc(doc(existing, "content", "existing-second-test"), { value: "allowed" }));
+  const unverified = environment.authenticatedContext("unverified-second", { email, email_verified: false }).firestore();
+  await assertFails(setDoc(doc(unverified, "users", "unverified-second"), { ...profile, role: "webmaster", membership_status: "official_member" }));
+});
+
 test("website users cannot create stories, while approved members can", async () => {
   const websiteUserDb = environment
     .authenticatedContext("website-1", { email: "website@example.com" })

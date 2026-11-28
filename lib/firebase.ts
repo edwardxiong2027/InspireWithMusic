@@ -62,7 +62,11 @@ const firebaseConfig = {
   appId: "1:560682527379:web:ef4130b80c2d25b8a07b66",
 };
 
-const WEBMASTER_BOOTSTRAP_EMAIL = "inspirewithmusic.org@gmail.com";
+export const WEBMASTER_EMAILS = ["inspirewithmusic.org@gmail.com", "webmasterfutago41@gmail.com"];
+
+export function isWebmasterEmail(email: string | null | undefined) {
+  return WEBMASTER_EMAILS.includes(email?.toLowerCase() ?? "");
+}
 const app = getApps()[0] ?? initializeApp(firebaseConfig);
 export const firebaseAuth = getAuth(app);
 export const firestore = getFirestore(app);
@@ -175,11 +179,20 @@ async function ensureProfile(
   const load = (async () => {
     const profileRef = doc(firestore, "users", user.uid);
     const snapshot = await getDoc(profileRef);
-    if (snapshot.exists()) return sessionFrom(user, snapshot.data());
-    const isBootstrap = user.email?.toLowerCase() === WEBMASTER_BOOTSTRAP_EMAIL;
+    const isBootstrap = isWebmasterEmail(user.email);
+    if (snapshot.exists()) {
+      const existing = snapshot.data();
+      if (isBootstrap && user.emailVerified && existing.status === "active" && existing.email === user.email && (existing.role !== "webmaster" || existing.membership_status !== "official_member")) {
+        const upgrade = { role: "webmaster", membership_status: "official_member", updated_at: now() };
+        await updateDoc(profileRef, upgrade);
+        scheduleFirebaseSeed();
+        return sessionFrom(user, { ...existing, ...upgrade });
+      }
+      return sessionFrom(user, existing);
+    }
     if (isBootstrap && !user.emailVerified)
       throw new Error(
-        "Verify the email sent to inspirewithmusic.org@gmail.com, then sign in again to activate the webmaster account.",
+        "Verify your email, then sign in again to activate the webmaster account.",
       );
     const profile = {
       email: user.email ?? "",
@@ -442,7 +455,7 @@ export async function firebaseApi<T>(
         email,
         String(input.password ?? ""),
       );
-      if (email === WEBMASTER_BOOTSTRAP_EMAIL) {
+      if (isWebmasterEmail(email)) {
         await sendEmailVerification(credential.user);
         await signOut(firebaseAuth);
         return { user: null, verificationRequired: true } as T;

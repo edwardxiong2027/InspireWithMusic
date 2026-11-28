@@ -32,8 +32,10 @@ and the caller's active `users/{uid}` role. Interface visibility is only a
 convenience; the deployed rules enforce the actual permission boundary.
 
 The bootstrap Webmaster path is restricted to an authenticated, email-verified
-token for `inspirewithmusic.org@gmail.com`, and the organization account cannot
-be demoted or deactivated. New accounts otherwise receive the Member role. The
+token for `inspirewithmusic.org@gmail.com` or `webmasterfutago41@gmail.com`.
+Both accounts are protected from demotion and deactivation. Existing active
+profiles for these verified accounts are upgraded on sign-in. New accounts
+otherwise receive the website user role. The
 Webmaster can assign the narrowly scoped Volunteer Admin role, which can create
 events and read submitted hours but cannot edit events, approve hours, manage
 members, or change website content.

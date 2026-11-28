@@ -62,7 +62,7 @@ const firebaseConfig = {
   appId: "1:560682527379:web:ef4130b80c2d25b8a07b66",
 };
 
-export const WEBMASTER_EMAILS = ["inspirewithmusic.org@gmail.com", "webmasterfutago41@gmail.com"];
+export const WEBMASTER_EMAILS = ["inspirewithmusic.org@gmail.com", "futago41@gmail.com"];
 
 export function isWebmasterEmail(email: string | null | undefined) {
   return WEBMASTER_EMAILS.includes(email?.toLowerCase() ?? "");

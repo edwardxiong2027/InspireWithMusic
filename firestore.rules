@@ -19,7 +19,7 @@ service cloud.firestore {
     }
 
     function webmasterEmail(email) {
-      return email in ["inspirewithmusic.org@gmail.com", "webmasterfutago41@gmail.com"];
+      return email in ["inspirewithmusic.org@gmail.com", "futago41@gmail.com"];
     }
 
     function webmaster() {

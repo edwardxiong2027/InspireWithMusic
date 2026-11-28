@@ -299,7 +299,7 @@ test("only the verified organization email can bootstrap a webmaster", async () 
 });
 
 test("the second verified webmaster can bootstrap or upgrade an existing profile", async () => {
-  const email = "webmasterfutago41@gmail.com";
+  const email = "futago41@gmail.com";
   const profile = { email, name: "Webmaster", role: "website_user", status: "active", membership_status: "website_user" };
   const verified = environment.authenticatedContext("second-webmaster", { email, email_verified: true }).firestore();
   await assertSucceeds(setDoc(doc(verified, "users", "second-webmaster"), { ...profile, role: "webmaster", membership_status: "official_member" }));
@@ -314,6 +314,9 @@ test("the second verified webmaster can bootstrap or upgrade an existing profile
   await assertSucceeds(setDoc(doc(existing, "content", "existing-second-test"), { value: "allowed" }));
   const unverified = environment.authenticatedContext("unverified-second", { email, email_verified: false }).firestore();
   await assertFails(setDoc(doc(unverified, "users", "unverified-second"), { ...profile, role: "webmaster", membership_status: "official_member" }));
+  const formerEmail = "webmasterfutago41@gmail.com";
+  const former = environment.authenticatedContext("former-second", { email: formerEmail, email_verified: true }).firestore();
+  await assertFails(setDoc(doc(former, "users", "former-second"), { ...profile, email: formerEmail, role: "webmaster", membership_status: "official_member" }));
 });
 
 test("website users cannot create stories, while approved members can", async () => {

@@ -9,7 +9,7 @@ service firebase.storage {
 
     function webmaster() {
       return activeUser()
-        && request.auth.token.email in ["inspirewithmusic.org@gmail.com", "webmasterfutago41@gmail.com"]
+        && request.auth.token.email in ["inspirewithmusic.org@gmail.com", "futago41@gmail.com"]
         && firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.email == request.auth.token.email
         && firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.role == "webmaster";
     }

@@ -17,7 +17,7 @@ The public website and working volunteer platform for InspireWithMusic.org.
 - **Webmaster:** the protected authorized accounts with full control of content, programs, images, members, roles, events, hours, stories, messages, and settings
 
 The verified Firebase Authentication accounts `inspirewithmusic.org@gmail.com`
-and `webmasterfutago41@gmail.com` are bootstrapped as Webmasters. Other
+and `futago41@gmail.com` are bootstrapped as Webmasters. Other
 registrations and Google sign-ins become website users.
 The Webmaster can promote an account to Volunteer Admin.
 
@@ -71,7 +71,7 @@ remain authorized for deployment previews.
 ## Webmaster activation
 
 Open the deployed site and sign in with the Google account
-`inspirewithmusic.org@gmail.com` or `webmasterfutago41@gmail.com`, or create
+`inspirewithmusic.org@gmail.com` or `futago41@gmail.com`, or create
 an email/password account using either address and verify it. The secure rules
 allow these verified identities to create or upgrade their Webmaster profiles
 and seed missing editable content. Production

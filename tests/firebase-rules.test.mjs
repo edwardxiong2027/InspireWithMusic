@@ -7,12 +7,16 @@ import {
   initializeTestEnvironment,
 } from "@firebase/rules-unit-testing";
 import {
+  collection,
   deleteDoc,
   doc,
   getDoc,
+  getDocs,
+  query,
   setDoc,
   Timestamp,
   updateDoc,
+  where,
 } from "firebase/firestore";
 
 let environment;
@@ -201,6 +205,61 @@ test("member, volunteer admin, and webmaster capabilities are separated", async 
   await assertFails(
     updateDoc(doc(webmasterDb, "users", "member-1"), { role: "webmaster" }),
   );
+});
+
+for (const provider of ["google.com", "password"]) {
+  test(`a new ${provider} user can create a profile and read their dashboard`, async () => {
+    const uid = `new-${provider}`;
+    const email = `${uid}@example.com`;
+    const db = environment.authenticatedContext(uid, {
+      email,
+      email_verified: provider === "google.com",
+      firebase: { sign_in_provider: provider, identities: {} },
+    }).firestore();
+    const profileRef = doc(db, "users", uid);
+    const profile = {
+      email,
+      name: "New User",
+      role: "website_user",
+      status: "active",
+      membership_status: "website_user",
+    };
+
+    assert.equal((await assertSucceeds(getDoc(profileRef))).exists(), false);
+    await assertFails(setDoc(profileRef, {
+      ...profile,
+      role: "webmaster",
+      membership_status: "official_member",
+    }));
+    await assertSucceeds(setDoc(profileRef, profile));
+    await assertSucceeds(getDocs(collection(db, "events")));
+    await assertSucceeds(getDoc(doc(db, "events", "event-existing", "signups", uid)));
+    const hours = await assertSucceeds(getDocs(query(
+      collection(db, "service_hours"), where("user_id", "==", uid),
+    )));
+    assert.equal(hours.empty, true);
+    await assertFails(getDoc(doc(db, "service_hours", "hour-existing")));
+    await assertFails(getDoc(doc(db, "deleted_users", uid)));
+  });
+}
+
+test("a removed user's private deletion record prevents profile recreation", async () => {
+  const uid = "removed-user";
+  const email = "removed@example.com";
+  await environment.withSecurityRulesDisabled(async (context) => {
+    await setDoc(doc(context.firestore(), "deleted_users", uid), {
+      deleted_by: "webmaster-1",
+    });
+  });
+  const db = environment.authenticatedContext(uid, { email }).firestore();
+  await assertFails(getDoc(doc(db, "deleted_users", uid)));
+  await assertFails(setDoc(doc(db, "users", uid), {
+    email,
+    name: "Removed User",
+    role: "website_user",
+    status: "active",
+    membership_status: "website_user",
+  }));
 });
 
 test("only the verified organization email can bootstrap a webmaster", async () => {

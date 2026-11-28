@@ -176,11 +176,6 @@ async function ensureProfile(
     const profileRef = doc(firestore, "users", user.uid);
     const snapshot = await getDoc(profileRef);
     if (snapshot.exists()) return sessionFrom(user, snapshot.data());
-    const deleted = await getDoc(doc(firestore, "deleted_users", user.uid));
-    if (deleted.exists())
-      throw new Error(
-        "This account has been removed. Please contact the organization.",
-      );
     const isBootstrap = user.email?.toLowerCase() === WEBMASTER_BOOTSTRAP_EMAIL;
     if (isBootstrap && !user.emailVerified)
       throw new Error(

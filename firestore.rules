@@ -41,6 +41,7 @@ service cloud.firestore {
     match /users/{userId} {
       allow create: if signedIn()
         && request.auth.uid == userId
+        && !exists(/databases/$(database)/documents/deleted_users/$(userId))
         && request.resource.data.email == request.auth.token.email
         && request.resource.data.status == "active"
         && validMembership(request.resource.data.membership_status)

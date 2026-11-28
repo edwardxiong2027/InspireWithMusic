@@ -70,7 +70,11 @@ function safeImageUrl(value: string) {
   }
 }
 
-function storyImageUrl(story: Partial<MemberStory> & Record<string, unknown>) {
+function storyImageUrl(story: {
+  cover_url?: string;
+  image_url?: string;
+  coverUrl?: string;
+}) {
   return safeImageUrl(
     String(story.cover_url ?? story.image_url ?? story.coverUrl ?? ""),
   );
